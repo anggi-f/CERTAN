@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prediksi Harga Rumah</title>
+  <style>
+    :root {
+      --bg: #f2f4ef;
+      --panel: #ffffff;
+      --ink: #15302b;
+      --muted: #5d6f6a;
+      --line: #d5dcd6;
+      --accent: #b9791f;
+      --accent-ink: #ffffff;
+      --error: #a3281f;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1d1a;
+        --panel: #172925;
+        --ink: #e8efea;
+        --muted: #9db0aa;
+        --line: #2c433d;
+        --accent: #d99a3f;
+        --accent-ink: #14201d;
+        --error: #ff8f84;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+    main {
+      width: 100%;
+      max-width: 880px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 720px) { main { grid-template-columns: 1fr; } }
+    section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 28px;
+    }
+    h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.6rem;
+      line-height: 1.25;
+      margin: 0 0 6px;
+    }
+    .sub { color: var(--muted); margin: 0 0 22px; font-size: .95rem; }
+    label { display: block; font-weight: 600; font-size: .9rem; margin: 14px 0 4px; }
+    .hint { font-weight: 400; color: var(--muted); }
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 1rem;
+      color: var(--ink);
+      background: transparent;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+    }
+    input:focus-visible, button:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+    button {
+      margin-top: 22px;
+      width: 100%;
+      padding: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--accent-ink);
+      background: var(--accent);
+      border: 0;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover { filter: brightness(1.08); }
+    .hasil { display: flex; flex-direction: column; justify-content: center; }
+    .label { color: var(--muted); font-size: .9rem; margin: 0; }
+    .harga {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 2.4rem;
+      line-height: 1.15;
+      margin: 6px 0 18px;
+    }
+    dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; font-size: .95rem; }
+    dt { color: var(--muted); }
+    dd { margin: 0; text-align: right; }
+    .error { color: var(--error); font-weight: 600; }
+    .kosong { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main>
+    <section>
+      <h1>Prediksi harga rumah</h1>
+      <p class="sub">Isi data rumah, lalu lihat perkiraan harganya.</p>
+      <form action="/predict" method="post">
+        <label for="luas_tanah">Luas tanah <span class="hint">(m²)</span></label>
+        <input id="luas_tanah" name="luas_tanah" type="number" step="any" min="0" required
+               value="{{ input.luas_tanah if input else '' }}">
+
+        <label for="luas_bangunan">Luas bangunan <span class="hint">(m²)</span></label>
+        <input id="luas_bangunan" name="luas_bangunan" type="number" step="any" min="0" required
+               value="{{ input.luas_bangunan if input else '' }}">
+
+        <label for="kamar_tidur">Jumlah kamar tidur</label>
+        <input id="kamar_tidur" name="kamar_tidur" type="number" step="1" min="1" required
+               value="{{ input.kamar_tidur if input else '' }}">
+
+        <label for="jarak_pusat">Jarak ke pusat kota <span class="hint">(km)</span></label>
+        <input id="jarak_pusat" name="jarak_pusat" type="number" step="any" min="0" required
+               value="{{ input.jarak_pusat if input else '' }}">
+
+        <button type="submit">Hitung harga</button>
+      </form>
+    </section>
+
+    <section class="hasil" aria-live="polite">
+      {% if error %}
+        <p class="error">{{ error }}</p>
+      {% elif hasil %}
+        <p class="label">Perkiraan harga rumah</p>
+        <p class="harga">{{ hasil }}</p>
+        <dl>
+          <dt>Luas tanah</dt><dd>{{ input.luas_tanah }} m²</dd>
+          <dt>Luas bangunan</dt><dd>{{ input.luas_bangunan }} m²</dd>
+          <dt>Kamar tidur</dt><dd>{{ input.kamar_tidur }}</dd>
+          <dt>Jarak ke pusat kota</dt><dd>{{ input.jarak_pusat }} km</dd>
+        </dl>
+      {% else %}
+        <p class="kosong">Hasil prediksi akan muncul di sini setelah kamu menekan Hitung harga.</p>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>
